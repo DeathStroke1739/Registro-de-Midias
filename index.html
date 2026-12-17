@@ -62,9 +62,11 @@ section.month{padding:28px 0 8px;border-top:2px solid var(--ink);margin-top:24px
 .num{font-size:13px}.empty{color:var(--mute);padding:40px 0}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(760px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0008}
 dialog::backdrop{background:#0009}
+dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.lock,html.lock body{overflow:hidden}
 .dl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0}
-.dl .cv{border-radius:0;box-shadow:none;height:100%;aspect-ratio:auto;min-height:300px}
-.dl .tx{padding:22px 24px 24px;max-height:85vh;overflow:auto}
+.dl .cv{border-radius:0;box-shadow:none;height:100%;aspect-ratio:auto;min-height:300px;position:sticky;top:0}
+.dl .tx{padding:22px 24px 24px}
 .dl h2{font-size:34px;margin:6px 0 4px}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin:8px 0 14px}
@@ -72,7 +74,7 @@ dialog::backdrop{background:#0009}
 .crit{white-space:pre-line;font-size:16px}
 .blank{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--mute)}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:22px;cursor:pointer}
-@media(max-width:600px){.dl{grid-template-columns:1fr}.dl .cv{min-height:0;aspect-ratio:3/2}.row{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.hero .wrap{min-height:300px}}
+@media(max-width:600px){.x{position:fixed}.dl .cv{position:relative!important}dialog{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}.dl{grid-template-columns:1fr}.dl .cv{min-height:0;aspect-ratio:3/2}.row{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.hero .wrap{min-height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -149,7 +151,7 @@ function open(id){
   const meta=[d.m.length>4?MES[+d.m.slice(5)]+' de '+d.m.slice(0,4):d.m,d.se,d.au&&('por '+d.au),d.sr,d.on,d.du&&('⏱ '+d.du),d.cq,d.ob].filter(Boolean);
   const crit=d.c?`<div class="crit">${esc(d.c)}</div>`:`<div class="blank">${d.t==='Livro'?'Espaço para a sua crítica.':'Sem crítica registrada.'}</div>`;
   dl.innerHTML=`<div class="dl">${cover(d)}<div class="tx"><span class="tag" style="background:var(--${d.t})">${d.st==='Abandonado'?'Jogo dropado':d.t}</span><h2>${esc(d.ti)}</h2>${d.orig?`<div style="color:var(--mute)">${esc(d.orig)}</div>`:''}<div class="meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${d.st==='Abandonado'?'':score(d,true)}<h3 style="font:700 15px Inter;margin:18px 0 6px">${d.st==='Abandonado'?'Por que dropei':'Crítica'}</h3>${crit}</div></div><button class="x" aria-label="Fechar">×</button>`;
-  dl.showModal();
+  dl.showModal();dl.scrollTop=0;document.documentElement.classList.add('lock');
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)return open(+c.dataset.id);
@@ -157,6 +159,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-t]');if(t){st.t.has(t.dataset.t)?st.t.delete(t.dataset.t):st.t.add(t.dataset.t);save();chips();render();return}
   const dl=document.getElementById('dlg');if(e.target.closest('.x')||e.target===dl)dl.close();
 });
+document.getElementById('dlg').addEventListener('close',()=>document.documentElement.classList.remove('lock'));
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
 stats();chips();render();
 }
